@@ -1,0 +1,8 @@
+# Gerados pelo XcodeGen e pelo Xcode
+*.xcodeproj
+build/
+build.log
+DerivedData/
+xcuserdata/
+.DS_Store
+*.zip

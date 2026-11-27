@@ -1,0 +1,62 @@
+# Compila o jogo para o Simulador do iPhone num Mac do GitHub.
+# Resultado: o artefato "NeonCanyonRaid-simulator", com o .zip que o Appetize.io aceita.
+name: Compilar para o Simulador
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Mostrar a versão do Xcode
+        run: xcodebuild -version
+
+      - name: Instalar o XcodeGen
+        run: brew install xcodegen
+
+      - name: Gerar o projeto do Xcode
+        run: xcodegen generate
+
+      - name: Compilar
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project NeonCanyonRaid.xcodeproj \
+            -scheme NeonCanyonRaid \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build 2>&1 | tee build.log
+
+      - name: Resumo dos erros de compilação
+        if: failure()
+        run: grep -E "error:|warning: unre" build.log | sort -u | head -100 || true
+
+      - name: Empacotar o app
+        run: |
+          cd build/Build/Products/Debug-iphonesimulator
+          zip -r "$GITHUB_WORKSPACE/NeonCanyonRaid-simulator.zip" NeonCanyonRaid.app
+
+      - name: Publicar o app compilado
+        uses: actions/upload-artifact@v4
+        with:
+          name: NeonCanyonRaid-simulator
+          path: NeonCanyonRaid-simulator.zip
+
+      - name: Publicar o log da compilação
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore

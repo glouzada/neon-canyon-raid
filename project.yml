@@ -1,0 +1,37 @@
+# Descrição do projeto para o XcodeGen (https://github.com/yonaskolb/XcodeGen).
+# O comando `xcodegen generate` lê este arquivo e cria NeonCanyonRaid.xcodeproj.
+name: NeonCanyonRaid
+
+options:
+  bundleIdPrefix: com.seudominio
+  deploymentTarget:
+    iOS: "16.0"
+
+targets:
+  NeonCanyonRaid:
+    type: application
+    platform: iOS
+    sources:
+      - NeonCanyonRaid
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.seudominio.neoncanyonraid
+        SWIFT_VERSION: "5.0"
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
+        # O Info.plist é gerado a partir das chaves abaixo.
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Neon Canyon
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_UIRequiresFullScreen: YES
+        INFOPLIST_KEY_UIStatusBarHidden: YES
+
+schemes:
+  NeonCanyonRaid:
+    build:
+      targets:
+        NeonCanyonRaid: all
+    run:
+      config: Debug
