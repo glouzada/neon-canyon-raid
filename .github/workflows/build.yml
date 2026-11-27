@@ -22,7 +22,9 @@ jobs:
         run: brew install xcodegen
 
       - name: Gerar o projeto do Xcode
-        run: xcodegen generate
+        run: |
+          set -o pipefail
+          xcodegen generate 2>&1 | tee build.log
 
       - name: Compilar
         run: |
@@ -36,11 +38,18 @@ jobs:
             -derivedDataPath build \
             ONLY_ACTIVE_ARCH=NO \
             CODE_SIGNING_ALLOWED=NO \
-            build 2>&1 | tee build.log
+            build 2>&1 | tee -a build.log
 
       - name: Resumo dos erros de compilação
         if: failure()
-        run: grep -E "error:|warning: unre" build.log | sort -u | head -100 || true
+        run: |
+          # Junta os erros numa anotação só, visível na página da execução.
+          touch build.log
+          grep -E "error:" build.log | sed "s|$GITHUB_WORKSPACE/||" | sort -u | head -60 > errors.txt || true
+          if [ ! -s errors.txt ]; then tail -30 build.log > errors.txt; fi
+          cat errors.txt
+          msg=$(awk '{printf "%s%%0A", $0}' errors.txt)
+          echo "::error title=Erros de compilacao::$msg"
 
       - name: Empacotar o app
         run: |
